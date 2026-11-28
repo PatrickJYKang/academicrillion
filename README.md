@@ -26,7 +26,7 @@ A trivia game set in a library tower. Each prompt has hundreds of right answers,
 
 - Ten points is one floor. A perfect climb is 700 points, the lantern room on floor 70.
 - A given climb number always has the same seven prompts, and no prompt comes back until the others have had a turn.
-- There are no other players. The "other climbers" you are ranked against are 2,000 simulated ones.
+- There are no other players. The "other climbers" you are ranked against are 2,000 simulated ones, set up to score about as the first recorded daily players did.
 - Your climbing log is kept in your browser only.
 
 ## The daily climb

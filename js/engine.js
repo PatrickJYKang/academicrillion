@@ -13,9 +13,21 @@
   const MIN_ANSWERS = 6; // a prompt needs at least this many valid answers
   const MAX_PER_SUBJECT = 2; // prompts one climb may take from a single subject
   const ALPHA = 1; // how steeply popularity falls off down an answer list
+  /*
+   * Where a ranked list is cut into shelves. Only the few answers everyone
+   * thinks of first score 10; the shares below are of the ranked answers.
+   *   complete  the list is the whole category: cumulative shares
+   *   deep      the list is the best-known part of a longer catalogue, so
+   *             it stops at 60 points; `common` is a share of what is left
+   *             after the obvious answers
+   */
+  const SHELVES = {
+    complete: { obvious: 0.05, obviousMost: 5, common: 0.3, uncommon: 0.7 },
+    deep: { obvious: 0.08, obviousFewest: 2, obviousMost: 4, common: 0.42 },
+  };
   const FIELD_SIZE = 2000;
-  const FIELD_BLANK_RATE = 0.05; // chance a simulated player runs out the clock
-  const FIELD_SECOND_THOUGHT = 0.5; // chance they think of two answers and give the rarer
+  const FIELD_BLANK_RATE = 0.16; // chance a simulated player runs out the clock
+  const FIELD_SECOND_THOUGHT = 0.2; // chance they think of two answers and give the rarer
 
   const SUBJECTS = {
     phys: 'Physics & Chemistry',
@@ -146,6 +158,13 @@
     return prev[m];
   }
 
+  // The words of a key in alphabetical order, so that "zhuhai hong kong macau
+  // bridge" finds the Hong Kong–Zhuhai–Macau Bridge. Null for a single word.
+  function bagOf(key) {
+    const words = key.split(' ');
+    return words.length < 2 ? null : words.sort().join(' ');
+  }
+
   function typoAllowance(len) {
     return len <= 3 ? 0 : len <= 6 ? 1 : len <= 11 ? 2 : 3;
   }
@@ -240,6 +259,15 @@
           if (hit) return hit.answer;
         }
       }
+    }
+    // Last, the right words in the wrong order.
+    for (const form of [key, ...withoutNoun(prompt.nouns, key)]) {
+      const bag = bagOf(form);
+      if (!bag) continue;
+      const i = prompt.bags.get(bag);
+      if (i !== undefined && i !== null) return prompt.answers[i];
+      const a = tail && tail.bags.get(bag);
+      if (a) return a;
     }
     return null;
   }
@@ -491,6 +519,14 @@
         }
       });
     }
+    // Word-order-free forms of the names and aliases. Two answers made of the
+    // same words (a rare thing) share none.
+    const bags = new Map();
+    for (const [k, r] of keys) {
+      const bag = bagOf(k);
+      if (!bag) continue;
+      bags.set(bag, bags.has(bag) && bags.get(bag) !== r ? null : r);
+    }
     for (const [k, r] of keys.slice()) {
       for (const v of variants(k)) if (free(v, [index, ...taken.index])) index.set(v, r);
     }
@@ -511,21 +547,22 @@
     for (const [k, hit] of [...loose]) {
       for (const v of variants(k)) if (free(v, everything)) loose.set(v, hit);
     }
-    return { index, loose, keys, exact };
+    return { index, loose, keys, exact, bags };
   }
 
   /*
    * Build a prompt from answers ordered most- to least-popular. Rarity tiers
    * come from rank, and decoys always score 15.
    *
-   * A complete list is the whole category: the top ~10% score 10, up to ~44%
-   * score 30, up to ~85% score 60, the rest 85, and the single rarest answer
-   * (the last, unless one is marked) scores 100.
+   * A complete list is the whole category: the top few score 10 (5%, and
+   * never more than five), up to 30% score 30, up to 70% score 60, the rest
+   * 85, and the single rarest answer (the last, unless one is marked) scores
+   * 100.
    *
    * A deep list is only the best-known answers, with a catalogue behind it.
    * Being hand-ranked at all means an answer is fairly familiar, so these
-   * stop at 60: roughly the first fifth score 10, most of the rest 30. The
-   * 85s and the 100 are in the catalogue.
+   * stop at 60: the first two to four score 10, and rather less than half of
+   * the rest 30. The 85s and the 100 are in the catalogue.
    */
   function makePrompt(spec) {
     const { id, items } = spec;
@@ -544,13 +581,15 @@
     let cutCommon;
     let cutUncommon;
     if (deep) {
-      cutObvious = Math.min(ranked, Math.max(3, Math.min(9, Math.round(ranked * 0.2))));
-      cutCommon = cutObvious + Math.round((ranked - cutObvious) * 0.6);
+      const cut = SHELVES.deep;
+      cutObvious = Math.min(ranked, Math.max(cut.obviousFewest, Math.min(cut.obviousMost, Math.round(ranked * cut.obvious))));
+      cutCommon = cutObvious + Math.round((ranked - cutObvious) * cut.common);
       cutUncommon = ranked;
     } else {
-      cutObvious = Math.max(1, Math.round(ranked * 0.1));
-      cutCommon = Math.max(cutObvious, Math.round(ranked * 0.44));
-      cutUncommon = Math.max(cutCommon, Math.round(ranked * 0.85));
+      const cut = SHELVES.complete;
+      cutObvious = Math.max(1, Math.min(cut.obviousMost, Math.round(ranked * cut.obvious)));
+      cutCommon = Math.max(cutObvious, Math.round(ranked * cut.common));
+      cutUncommon = Math.max(cutCommon, Math.round(ranked * cut.uncommon));
     }
     let rank = 0;
     let total = 0;
@@ -579,7 +618,7 @@
 
     const nouns = affixesFor(id);
     const people = !!spec.people;
-    const { index, loose, keys, exact } = indexAnswers(answers, (a, i) => i, nouns, people, { index: [], loose: [] });
+    const { index, loose, keys, exact, bags } = indexAnswers(answers, (a, i) => i, nouns, people, { index: [], loose: [] });
     // universe: every member of the wider set a subset prompt was cut from.
     return {
       id,
@@ -591,6 +630,7 @@
       loose,
       keys,
       exact,
+      bags,
       nouns,
       people,
       deep,
@@ -629,12 +669,12 @@
       }
     }
     const taken = { index: [prompt.index], loose: [prompt.loose] };
-    const { index, loose, keys, exact } = indexAnswers(answers, (a) => a, prompt.nouns, prompt.people, taken);
+    const { index, loose, keys, exact, bags } = indexAnswers(answers, (a) => a, prompt.nouns, prompt.people, taken);
     const mass = {};
     for (const part of ['rare', 'deep']) if (answers.some((a) => a.tail === part)) mass[TAIL_TIER[part]] = TAIL_MASS[part];
     const kept = 1 - Object.values(mass).reduce((x, y) => x + y, 0);
     for (const a of prompt.answers) a.share *= kept;
-    prompt.tail = { answers, index, loose, keys, exact, mass };
+    prompt.tail = { answers, index, loose, keys, exact, bags, mass };
     return prompt.tail;
   }
 
@@ -874,11 +914,12 @@
   // -------------------------------------------------------- the simulated field
 
   // There are no other players offline, so the comparison field is simulated.
-  // Each virtual player answers every prompt by popularity; half the time
-  // they think of a second answer and give whichever is rarer, and now and
-  // then they run out the clock. Those rates were tuned so the spread of
-  // totals resembles a real crowd's. Seeded by run number, so a run's field
-  // never changes.
+  // Each virtual player answers every prompt by popularity; one time in five
+  // they think of a second answer and give whichever is rarer, and about one
+  // prompt in six they run out the clock. Those rates were set from the first
+  // two weeks of recorded daily climbs (84 prompts: 17% unanswered, a typical
+  // climb a little over 200), so that the field scores about as real players
+  // do. Seeded by run number, so a run's field never changes.
   function simulateField(prompts, run) {
     const rng = mulberry32(Math.imul(run, 0x85ebca6b) ^ 0xc2b2ae35);
     // What a simulated player can score on each prompt: any hand-ranked

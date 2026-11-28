@@ -286,6 +286,30 @@ is('country-euro', 'bulgaria', 'exact:Bulgaria');
 is('country-euro', 'sweden', 'known');
 is('capital-in-AS', 'tokyo', 'exact:Tokyo');
 is('capital-in-AM', 'paris', 'known');
+
+// what players typed in the first two weeks and had turned away
+is('bridge', 'zhuhai hong kong macau bridge', 'exact:Hong Kong–Zhuhai–Macau Bridge'); // the right words in another order
+is('navalbattle', 'trafalgar battle of', 'exact:Battle of Trafalgar');
+is('crime', 'petty larceny', 'exact:Theft');
+is('crime', 'drinking in public', 'exact:Public intoxication');
+is('crime', 'picking quarrels', 'exact:Picking quarrels and provoking trouble');
+is('fallacy', 'fallacy fallacy', 'exact:Argument from fallacy');
+is('percussion', 'piano', 'exact:Piano');
+is('percussion', 'ride', 'exact:Ride cymbal');
+is('shakeschar', 'the moor', 'exact:Othello');
+is('datastructure', 'pair', 'exact:Tuple');
+is('dickens', 'second ghost', 'exact:Ghost of Christmas Present');
+is('disorder', 'alzheimers', 'exact:Dementia');
+is('sculpture', 'venus', 'exact:Venus de Milo');
+is('civilization', 'crete', 'exact:Minoan civilization');
+
+// Only a handful of answers on any list sit on the 10-point shelf.
+for (const p of all) {
+  const obvious = p.answers.filter((a) => a.tier === 'obvious').length;
+  ok(obvious >= 1 && obvious <= 5, `${p.id}: ${obvious} answers score 10`);
+}
+ok(get('country-all').answers.filter((a) => a.score >= 60).length > 130, 'most countries are worth 60 or more');
+ok(get('cephalopod').answers.find((a) => a.name === 'Nautilus').score === 30, 'the fourth-best-known cephalopod is not a 10');
 is('scotuscase', 'Roe versus Wade', 'exact:Roe v. Wade');
 is('scotuscase', 'Brown v Board', 'exact:Brown v. Board of Education');
 is('dickens', 'scrooge', 'exact:Ebenezer Scrooge');
