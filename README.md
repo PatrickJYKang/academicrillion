@@ -34,7 +34,7 @@ A trivia game set in a library tower. Each prompt has hundreds of right answers,
 - Seven prompts from seven different subjects, the same for everyone on the same date.
 - A new one starts at midnight UTC, at the same moment for everyone. Day 1 was 11 November 2026.
 - It can be played once. Progress is saved after every prompt, so it can be resumed, but a prompt that was on screen when the page was closed counts as missed.
-- A prompt comes back in the daily about six weeks after it was last used.
+- A prompt comes back in the daily about eight weeks after it was last used.
 - The schedule is pinned in `js/data-daily.js`, so that adding or removing a prompt does not reshuffle a day people have already played. After changing the prompts, run `node tools/build-daily.js`: it keeps every day up to tomorrow and chooses the later ones again.
 
 ### What is recorded
@@ -78,16 +78,16 @@ npx wrangler d1 execute academicrillion --remote --command "SELECT prompt, COUNT
 
 ## What it asks about
 
-308 prompts and about 72,000 accepted answers, across 18 subjects. A climb takes at most two prompts from any one subject.
+378 prompts and about 89,000 accepted answers, across 18 subjects. A climb takes at most two prompts from any one subject.
 
 | | | |
 |---|---|---|
-| Physics & Chemistry (12) | Astronomy & Space (14) | Earth Science (14) |
-| Life Science (20) | Mathematics (12) | Medicine & Psychology (15) |
-| Technology & Engineering (13) | History (34) | Geography (48) |
-| Language (12) | Literature (20) | Art & Architecture (15) |
-| Music & Theatre (14) | Philosophy (10) | Religion & Mythology (15) |
-| Politics & Law (19) | Economics (13) | Academia (8) |
+| Physics & Chemistry (18) | Astronomy & Space (16) | Earth Science (16) |
+| Life Science (22) | Mathematics (13) | Medicine & Psychology (19) |
+| Technology & Engineering (18) | History (41) | Geography (56) |
+| Language (17) | Literature (26) | Art & Architecture (23) |
+| Music & Theatre (17) | Philosophy (11) | Religion & Mythology (18) |
+| Politics & Law (21) | Economics (14) | Academia (12) |
 
 Popular culture, sport and food are left out on purpose.
 
@@ -163,6 +163,7 @@ test/                   data, engine, recorder and Worker checks
 - The fact shown with each 100-point answer was written by hand and has not been independently checked.
 - Sets that are written out by hand and still growing go out of date: each year's Booker and Pulitzer winners, a new US national park, a new head of government. They were last checked on 12 November 2026.
 - Wikidata's categories are noisy. The filters remove the worst of it, but some odd answers will remain in the deep catalogues.
+- The catalogues of people by field (physicists, poets, economists and so on) take anyone Wikidata describes as one, so someone who worked in several fields is accepted in each.
 - The data is Wikidata as it stood in November 2026, downloaded through [QLever](https://qlever.dev/), a public mirror run by the University of Freiburg. Wikidata's content is CC0.
 - The format is inspired by the daily dive at [krillion.io](https://krillion.io/). This is an independent project and is not affiliated with it.
 

@@ -32,6 +32,12 @@ const over = (property, amount) => `?item p:${property}/psn:${property}/wikibase
 const sub = (qid) => `?item wdt:P279+ wd:${qid} .`;
 const any = (...patterns) => patterns.map((p) => `{ ${p} }`).join(' UNION ');
 const battleOf = (war) => `?item wdt:P31/wdt:P279* wd:Q178561 ; wdt:P361+ wd:${war} .`;
+const battleWhen = (from, to) => `?item wdt:P31/wdt:P279* wd:Q178561 ; wdt:P585 ?when . FILTER(YEAR(?when) >= ${from} && YEAR(?when) < ${to})`;
+// Real people with one of these occupations. Wikidata gives occupations freely
+// (Goethe is a physicist, Thatcher a chemist), so build-tails.js also asks
+// that the one-line description says so.
+const person = (...occupations) => `?item wdt:P106 ?occupation ; wdt:P31 wd:Q5 . VALUES ?occupation { ${occupations.map((q) => 'wd:' + q).join(' ')} }`;
+const SOLDIER = 'wd:Q47064 wd:Q189290'; // military personnel, military officer
 
 const PAINTER = 'Q1028181';
 const COMPOSER = 'Q36834';
@@ -51,6 +57,11 @@ const SOURCES = {
   constant: [3, a('Q173227')],
   physbranch: [3, a('Q4162444')],
   labware: [5, kind('Q834028')],
+  collider: [3, aKindOf('Q130825')],
+  chembranch: [3, a('Q11790203')],
+  eponymunit: [8, '?item wdt:P31/wdt:P279* wd:Q47574 ; wdt:P138 ?who . ?who wdt:P31 wd:Q5 .'], // a unit named after a person
+  physicist: [30, person('Q169470')],
+  chemist: [25, person('Q593644')],
 
   // ---- astronomy and space
   moon: [1, aKindOf('Q2537')],
@@ -67,6 +78,8 @@ const SOURCES = {
   meteorshower: [3, a('Q105000')],
   observatory: [8, any(aKindOf('Q1254933'), aKindOf('Q62832'))],
   startype: [8, sub('Q523')],
+  astronomer: [25, person('Q11063')],
+  spaceflight: [15, aKindOf('Q752783')],
 
   // ---- earth science
   rock: [5, kind('Q8063')],
@@ -82,6 +95,7 @@ const SOURCES = {
   biome: [8, any(a('Q101998'), sub('Q101998'))],
   trench: [3, a('Q119253')],
   cave: [10, aKindOf('Q35509')],
+  meteorite: [5, aKindOf('Q60186')],
 
   // ---- life science
   // fossil genera under Dinosauria (which, awkwardly, includes the birds)
@@ -104,6 +118,7 @@ const SOURCES = {
   canid: [5, `?item wdt:P171* wd:Q25324 ; wdt:P105 wd:Q7432 . ${EN_ARTICLE}`], // species
   waterfowl: [15, taxon('Q7556')],
   phylum: [3, '?item wdt:P105 wd:Q38348 ; wdt:P171* wd:Q729 .'], // of the animal kingdom
+  biologist: [30, person('Q864503', 'Q18805', 'Q2374149', 'Q350979')], // biologist, naturalist, botanist, zoologist
 
   // ---- mathematics
   theorem: [3, a('Q65943')],
@@ -117,6 +132,7 @@ const SOURCES = {
   numeral: [3, aKindOf('Q122653')],
   numbertype: [5, sub('Q11563')],
   equation: [5, aKindOf('Q11345')],
+  mathematician: [35, person('Q170790')],
 
   // ---- medicine and psychology
   nobelmed: [1, won('Q80061')],
@@ -133,6 +149,9 @@ const SOURCES = {
   cancer: [8, sub('Q12078')],
   artery: [5, kind('Q9655')],
   nerve: [5, kind('Q9620')],
+  vein: [5, kind('Q9609')],
+  eponymdisease: [15, '?item (wdt:P31|wdt:P279)/wdt:P279* wd:Q12136 ; wdt:P138 ?who . ?who wdt:P31 wd:Q5 .'], // a disease named after a person
+  psychologist: [20, person('Q212980')],
 
   // ---- technology and engineering
   proglang: [1, aKindOf('Q9143')],
@@ -148,6 +167,11 @@ const SOURCES = {
   protocol: [8, aKindOf('Q15836568')], // computer network protocols; the wider "communication protocol" class holds products and services
   shiptype: [5, a('Q2235308')],
   component: [10, sub('Q11653')], // kinds of component only: its instances are particular masts, chips and products
+  tunnel: [8, aKindOf('Q44377')],
+  supercomputer: [3, aKindOf('Q121117')],
+  fileformat: [15, aKindOf('Q235557')],
+  inventor: [35, person('Q205375')],
+  computerscientist: [20, person('Q82594')],
 
   // ---- history
   emperor: [3, held('Q842606', 'Q18577504')], // Roman and Byzantine
@@ -179,6 +203,11 @@ const SOURCES = {
   revwarbattle: [3, battleOf('Q40949')],
   civilization: [5, any(aKindOf('Q8432'), a('Q28171280'))],
   formercountry: [45, aKindOf('Q3024240')],
+  ancientbattle: [12, battleWhen(-3000, 500)],
+  medbattle: [12, battleWhen(500, 1500)],
+  ship: [15, aKindOf('Q11446')],
+  ww2general: [25, `?item wdt:P106 ?occupation ; wdt:P607 wd:Q362 ; wdt:P31 wd:Q5 . VALUES ?occupation { ${SOLDIER} }`],
+  cwgeneral: [10, `?item wdt:P106 ?occupation ; wdt:P607 wd:Q8676 ; wdt:P31 wd:Q5 . VALUES ?occupation { ${SOLDIER} }`],
 
   // ---- geography
   frdept: [1, a('Q6465')],
@@ -199,6 +228,12 @@ const SOURCES = {
   cape: [10, a('Q185113')],
   pass: [12, aKindOf('Q133056')],
   scotisland: [5, '?item wdt:P31/wdt:P279* wd:Q23442 ; wdt:P131* wd:Q22 .'],
+  // The general forms of the measured ones above: any mountain, island, river or lake that is widely written about.
+  mountain: [30, aKindOf('Q8502')],
+  island: [40, aKindOf('Q23442')],
+  river: [35, aKindOf('Q4022')],
+  lake: [30, aKindOf('Q23397')],
+  millioncity: [20, '?item wdt:P31/wdt:P279* wd:Q515 ; wdt:P1082 ?people . FILTER(?people > 1000000)'],
 
   // ---- language
   officiallang: [1, '?state wdt:P31 wd:Q3624078 ; wdt:P37 ?item .'],
@@ -211,6 +246,10 @@ const SOURCES = {
   germanic: [8, sub('Q21200')],
   latinphrase: [3, any(a('Q3062294'), '?item wdt:P31 wd:Q187931 ; wdt:P407 wd:Q397 .')], // a Latin phrase, or a phrase whose language is Latin
   signlang: [3, a('Q34228')],
+  language: [35, any(a('Q34770'), a('Q1288568'))],
+  conlang: [8, aKindOf('Q33215')],
+  slavic: [8, sub('Q23526')],
+  partofspeech: [5, a('Q82042')],
 
   // ---- literature
   shakeschar: [1, '?item wdt:P1441 ?work . ?work wdt:P50 wd:Q692 .'],
@@ -229,6 +268,11 @@ const SOURCES = {
   novel19: [12, `${any('?item wdt:P7937 wd:Q8261 .', '?item wdt:P136 wd:Q8261 .', '?item wdt:P31 wd:Q8261 .')} ?item wdt:P577 ?date . FILTER(YEAR(?date) >= 1800 && YEAR(?date) < 1900)`],
   // wrote in Latin, born before 500
   latinwriter: [15, '?item wdt:P106 ?occupation ; wdt:P1412 wd:Q397 ; wdt:P31 wd:Q5 ; wdt:P569 ?born . FILTER(YEAR(?born) < 500) VALUES ?occupation { wd:Q36180 wd:Q49757 wd:Q201788 wd:Q214917 }'],
+  novel20: [25, `${any('?item wdt:P7937 wd:Q8261 .', '?item wdt:P136 wd:Q8261 .', '?item wdt:P31 wd:Q8261 .')} ?item wdt:P577 ?date . FILTER(YEAR(?date) >= 1900 && YEAR(?date) < 2000)`],
+  poem: [15, any('?item wdt:P7937 wd:Q5185279 .', '?item wdt:P136 wd:Q5185279 .', '?item wdt:P31 wd:Q5185279 .')],
+  verne: [5, '?item wdt:P50 wd:Q33977 .'],
+  poet: [60, person('Q49757')],
+  playwright: [45, person('Q214917')],
 
   // ---- art and architecture
   artmovement: [3, a('Q968159')],
@@ -247,6 +291,14 @@ const SOURCES = {
   castle: [20, aKindOf('Q23413')],
   palace: [25, aKindOf('Q16560')],
   pyramid: [8, aKindOf('Q12516')],
+  painter18: [15, bornBetween(PAINTER, 1680, 1780)],
+  painter19: [25, bornBetween(PAINTER, 1780, 1860)],
+  painter20: [30, bornBetween(PAINTER, 1860, 1945)],
+  sculptor: [25, person('Q1281618')],
+  architect: [25, person('Q42973')],
+  skyscraper: [20, aKindOf('Q11303')],
+  mosque: [20, aKindOf('Q32815')],
+  abbey: [10, aKindOf('Q160742')],
 
   // ---- music and theatre
   // Composers have no reliable "era" in Wikidata, so each era is a span of birth years.
@@ -261,6 +313,9 @@ const SOURCES = {
   percussion: [3, sub('Q133163')],
   orchestra: [8, aKindOf('Q42998')],
   renaissance: [8, bornBetween(COMPOSER, 1000, 1560)],
+  strings: [5, sub('Q1798603')],
+  woodwind: [3, sub('Q181247')],
+  brass: [3, sub('Q180744')],
 
   // ---- philosophy
   // two levels down at most: the class tree below "fallacy" wanders off into unrelated things
@@ -273,6 +328,7 @@ const SOURCES = {
   medphil: [10, bornBetween(PHILOSOPHER, 400, 1450)],
   earlyphil: [15, bornBetween(PHILOSOPHER, 1550, 1770)],
   phil19: [15, bornBetween(PHILOSOPHER, 1770, 1870)],
+  phil20: [25, bornBetween(PHILOSOPHER, 1870, 1960)],
   philbranch: [5, a('Q22811234')],
 
   // ---- religion and mythology
@@ -290,6 +346,10 @@ const SOURCES = {
   parable: [1, a('Q51632')],
   holyday: [15, any(aKindOf('Q375011'), aKindOf('Q60075825'))],
   mahabharata: [3, '?item wdt:P1441 wd:Q8276 .'],
+  // canonisation status: saint, in any of the ways Wikidata says it
+  saint: [25, '?item wdt:P411 ?status ; wdt:P31 wd:Q5 . VALUES ?status { wd:Q43115 wd:Q3464126 wd:Q123110154 wd:Q2993173 wd:Q3332786 }'],
+  angel: [5, '?item wdt:P31 ?class . VALUES ?class { wd:Q10822464 wd:Q1266031 wd:Q690175 wd:Q178342 wd:Q235113 }'],
+  order: [8, aKindOf('Q391009')],
 
   // ---- politics and law
   ukpm: [1, held('Q14211')],
@@ -299,6 +359,8 @@ const SOURCES = {
   scotuscase: [3, a('Q19692072')],
   ideology: [15, kind('Q12909644')],
   legislature: [15, aKindOf('Q11204')],
+  party: [35, aKindOf('Q7278')],
+  intel: [12, aKindOf('Q47913')],
 
   // ---- economics
   currency: [1, '?state wdt:P31 wd:Q3624078 ; wdt:P38 ?item .'], // the currency of a sovereign state
@@ -312,6 +374,7 @@ const SOURCES = {
   econschool: [3, a('Q3048444')],
   bank: [12, a('Q22687')],
   coin: [5, any(sub('Q41207'), a('Q113813711'))],
+  economist: [25, person('Q188094')],
 
   // ---- academia
   ology: [5, '{ ?item wdt:P31/wdt:P279* wd:Q11862829 . } UNION { ?item wdt:P31/wdt:P279* wd:Q2465832 . } ?item rdfs:label ?name . FILTER(LANG(?name) = "en" && STRENDS(LCASE(?name), "ology"))'],
@@ -321,6 +384,10 @@ const SOURCES = {
   prize: [10, aKindOf('Q11448906')],
   library: [20, aKindOf('Q7075')],
   society: [15, any(aKindOf('Q955824'), aKindOf('Q414147'))],
+  usuni: [15, '?item wdt:P31/wdt:P279* wd:Q3918 ; wdt:P17 wd:Q30 .'],
+  university: [45, aKindOf('Q3918')],
+  degree: [5, kind('Q189533')],
+  encyclopedia: [12, aKindOf('Q5292')],
 };
 
 // Queries that can share one request. Empty for now: combining even light

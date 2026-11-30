@@ -54,7 +54,7 @@ const GOD = { want: /\bgods?\b|goddess|deity|deities|titan|personification|spiri
 const NOT_A_LIST = /^(list|lists|outline|index|timeline|history|glossary|category|template) of\b/i;
 // Nothing invented counts, except where the category is itself fiction.
 const FICTION = /fictional|fictitious|character (in|from|of)|video game|comic|manga|anime|television|tv series|film series/i;
-const FICTION_IS_FINE = new Set(['shakeschar', 'homerchar', 'epic', 'aesop', 'opera', 'ballet', 'greekgod', 'romangod', 'egyptgod', 'norse', 'dickens', 'arthur', 'greekmyth', 'hindu', 'genre', 'painting', 'thoughtexp', 'paradox', 'grimm', 'andersen', 'poe', 'novel19', 'creature', 'aztec', 'mahabharata', 'sculpture', 'vangogh']);
+const FICTION_IS_FINE = new Set(['shakeschar', 'homerchar', 'epic', 'aesop', 'opera', 'ballet', 'greekgod', 'romangod', 'egyptgod', 'norse', 'dickens', 'arthur', 'greekmyth', 'hindu', 'genre', 'painting', 'thoughtexp', 'paradox', 'grimm', 'andersen', 'poe', 'novel19', 'creature', 'aztec', 'mahabharata', 'sculpture', 'vangogh', 'conlang', 'novel20', 'poem', 'verne', 'angel', 'saint']);
 const FILTERS = {
   // ---- sciences
   particle: { want: /particle|boson|fermion|quark|lepton|meson|baryon|hadron|neutrino|electron|nucleon/i },
@@ -392,6 +392,90 @@ const FILTERS = {
     dropName: /military academy|naval academy|motion picture|air force academy|police academy/i,
     drop: /art school|film|football|sports|military academy|naval academy|police academy|music school|conservatory|museum|secondary school|high school|drama school|ballet|air force|school in|trade union|political/i,
   },
+
+  // ======================================================== added for the 375
+  // ---- people by field: the description has to name the field
+  physicist: { want: /physic/i },
+  chemist: { want: /chemist/i },
+  astronomer: { want: /astronom|astrophysic|cosmolog/i },
+  biologist: { want: /biolog|naturalist|botanist|zoolog|geneticist|ecolog|ornitholog|entomolog|physiolog|anatomist|pal(a)?eontolog/i },
+  mathematician: { want: /mathematic|logician|statistician|geometer/i },
+  psychologist: { want: /psycholog|psychoanaly|psychiatr|psychotherap/i },
+  inventor: { want: /invent|engineer|pioneer/i },
+  computerscientist: { want: /computer|programmer|software|cryptograph|informatic|artificial intelligence/i },
+  poet: { want: /poet/i },
+  playwright: { want: /playwright|dramatist/i },
+  sculptor: { want: /sculpt/i },
+  architect: { want: /architect/i },
+  economist: { want: /economist/i },
+  painter18: PAINTER,
+  painter19: PAINTER,
+  painter20: PAINTER,
+  phil20: PHILOSOPHER,
+  ww2general: { want: /\bgeneral\b|admiral|marshal/i, drop: /general secretary|actor|singer|film director/i },
+  cwgeneral: { want: /\bgeneral\b|commander/i, drop: /president of the united states|postmaster general|attorney general|surgeon general/i },
+  // ---- sciences
+  eponymunit: { drop: /currency|monetary|coin/i, dropName: /^pi$|units$|constant$|cycle$|number$|radius$|magneton$|^cardano$|year$|alpha$/i },
+  // The name itself has to carry the person's: "Leptospirosis" is in the set only because "Weil's disease" is another name for it.
+  eponymdisease: {
+    name: /['’]s?(\s|$)|[\p{Ll}\s–-]\p{Lu}\p{Ll}|^\p{Lu}\p{L}+ (syndrome|disease|anomaly|sarcoma|tumou?r|palsy|chorea|lymphoma|sign|phenomenon|malformation|contracture|ataxia|dystrophy|paralysis|encephalopathy|thyroiditis|delusion|purpura|arteritis)$/u,
+    dropName: /trump|mandela effect|alice in wonderland|^plague of|plague$|^polio$|distemper/i,
+    drop: /internet|meme|political|pejorative|epidemic|pandemic/i,
+  },
+  vein: { name: /vein|vena|venous|sinus/i, dropName: /^(vein|veins|varicose veins)$/i, drop: /disease|disorder|thrombos|geolog|leaf|mineral/i },
+  tunnel: { either: [/tunnel|\btube\b|fixed link/i, /tunnel/i], drop: /bridge|film|album|proposed|planned|unfinished|incomplete|never (built|completed)|infiltration/i, dropName: /^(helsinki–tallinn tunnel|japan–korea undersea tunnel|sakhalin tunnel|stad ship tunnel|third tunnel of aggression|fehmarnbelt tunnel)$|smuggling/i },
+  fileformat: { drop: /film gauge|film format|optical disc|videotape|video cassette|film genre|motion picture|analog|programming language|display resolution|video mode|scanning|aspect ratio|widescreen|anamorphic|lens/i, dropName: /mm film$|disc$|aspect ratio$|^cinemascope$|video cd$|^vhs|^\d+[ip]$|video 2000|^short film$|^(coffeescript|jakarta server pages|dv)$/i },
+  spaceflight: { drop: /cancell?ed|proposed|planned|program\b|programme\b/i, dropName: /^expedition \d|program(me)?$|^human spaceflight$/i },
+  // ---- geography
+  mountain: { drop: /mountain range|range of|massif in|on mars|on the moon|lunar|mythical|mytholog/i, dropName: /^temple mount$/i },
+  island: {
+    drop: /sovereign state|country in|island country|republic|archipelago|group of islands|state of|province of|prefecture|region of|city in|city-state|mythical|mytholog/i,
+    dropName: /islands$|reef$|airport$|^principality of|^(japan|united kingdom|indonesia|philippines|new zealand|australia|northern cyprus|sint maarten|funafuti)$/i,
+  },
+  river: { want: /river|stream|tributary|watercourse/i, drop: /mythical|mytholog/i },
+  lake: { drop: /\bdam\b|power station|mythical|salt flat|harbou?r|lagoon harbor|naval base/i, dropName: /^(pearl harbor|salar de uyuni)$|lagoon/i },
+  millioncity: { drop: /metropolitan (area|municipality)|\bcounty\b|province of|prefecture-level division|district of|region of|urban agglomeration/i, dropName: /metropolitan|^greater |^city of |^metropolis of |province$|^santo domingo, chile$/i, strip: /, [^,]+$/ },
+  // ---- language
+  language: { want: /language|creole/i, drop: /language family|family of|group of|writing system|script|programming|markup|sign language/i, dropName: /languages$/i },
+  conlang: { drop: /programming|markup|film|novel|album|language game|argot|slang|signal|radio|broadcast/i, dropName: /^(pig latin|verlan|international code of signals|learning english|e-prime|adamic language|šatrovački|siberian|simplified technical english|zaum)$/i },
+  slavic: { want: /language|dialect|lect\b/i, dropName: /languages$|language in|orthography|\//i, drop: /language family|group of|subgroup|branch of/i },
+  partofspeech: { dropName: /^(part of speech|word class|lexical category|japanese particles|serial verb construction|endophora|exophora|nominal|transgressive|locution)$| in english$/i },
+  // ---- literature
+  novel20: { drop: /film|television|series of|trilogy|tetralogy|cycle of|collection|novel sequence|book series|novel series/i },
+  poem: {
+    drop: /film|album|song by|collection of|poetry collection|anthology|book of the bible|prayer|scripture|hindu text|sacred text|anthem|book of the (mahabharata|ramayana)|parva|problem/i,
+    dropName: /^sonnet \d|parva$|k[aā][nṇ][dḍ]a$|^(psalms|lord's prayer|mahabharata|ramayana|bhagavad gita|angelus|god defend new zealand|hey, slavs|vande mataram|la espero|america the beautiful|sare jahan se accha|archimedes's cattle problem|vishnu purana|la farce de maître pathelin)$/i,
+  },
+  verne: { drop: /film|collection|\bplay\b|opera|essay/i, dropName: /bibliography|^texar/i },
+  // ---- technology
+  supercomputer: { dropName: /^(blue brain project|colossus|cydrome|nvidia dgx)$|benchmark/i, drop: /company|manufacturer|research project|benchmark/i },
+  // ---- art and architecture
+  abbey: { either: [/abbey|monaster|priory|convent|lavra|charterhouse|kloster|stift|abbaye|abbazia|certosa/i, /abbey|monastery/i] },
+  mosque: { dropName: /^(temple mount|cave of the patriarchs|the chora|cathedral of ani|mausoleum of imam ali|charminar)$/i, drop: /\bchurch\b|cathedral|synagogue/i },
+  skyscraper: { drop: /television tower|tv tower|observation tower|casino|resort/i, dropName: /^(grande arche)$/i },
+  // ---- music
+  strings: { drop: /company|brand|manufacturer|model of|software|class of|family of|classification|category|technique|playing|signature|lamellophone|idiophone/i, dropName: /\binstruments?$|\d{2,}|^(fender|gibson|yamaha|ibanez|epiphone|rickenbacker|gretsch|martin|squier) |^(jew's harp|temir komuz|stradivarius|escopetarra|solid body)$/i },
+  woodwind: { drop: /company|brand|manufacturer|model of|software|class of|family of|classification|category|technique|playing|keyboard/i, dropName: /\binstruments?$|\d{2,}|organ$|^(whistle|dog whistle|pipe|melodica|yak)$/i },
+  brass: { drop: /company|brand|manufacturer|model of|software|class of|family of|classification|category|technique|playing|book of revelation|biblical/i, dropName: /\binstruments?$|\d{2,}|^(seven trumpets|firebird)$/i },
+  // ---- religion
+  order: { drop: /award|decoration|order of merit|honou?r|chivalr|dynastic|knighthood/i, dropName: /^(order of the dragon|order of saint michael|order of saint stephen)$/i },
+  angel: { dropName: /^(santa muerte|saint michael in the catholic church|watcher|destroying angel|bearers of the throne)$/i },
+  // ---- politics
+  intel: { dropName: /^(islamic revolutionary guard corps|drug enforcement administration|oprichnina|united states intelligence community)$/i },
+  party: { want: /political party|party (in|of)/i, drop: /sovereign state|country in|militia/i, dropName: /^(vietnam|laos|cuba|china|north korea)$/i },
+  // ---- history
+  ancientbattle: { drop: /film|video game|novel/i },
+  medbattle: { drop: /film|video game|novel/i },
+  ship: {
+    drop: /ship class|class of|type of ship|video game|\bfilm\b|landing|expedition (of|to)/i,
+    dropName: /^landing of|disaster$/i,
+    strip: /^\p{Lu}\p{L}+ (aircraft carrier|battlecruiser|battleship|cruiser|destroyer|submarine|ironclad|frigate|corvette|ship of the line|seaplane tender|gunboat|training ship|sailing ship|barque|ship) (?=\S)/u,
+  },
+  // ---- academia
+  usuni: { name: /universit|college|institute|school|academy|polytechnic|conservatory/i, drop: /university system|press\b|library|hospital|museum|athletic|football|sports team/i },
+  university: { dropName: /college, (cambridge|oxford)$/i, name: /universit|college|institute|school|école|ecole|polytechnic|academy|hochschule|politecnico/i, drop: /university system|press\b|library|hospital|museum|athletic|football/i },
+  degree: { name: /bachelor|master|doctor|degree|diploma|licenti|baccalaur|laurea|magister|habilitation|candidate of|diplom\b/i, dropName: /^(academic degree|degree|diploma mill|international baccalaureate|baccalauréat|dual degree|medical degree|bachelor's thesis|high school diploma|roman military diploma)$|secondary education/i, drop: /occupation|profession|person who|secondary (school|education)|high school|military|thesis/i },
+  encyclopedia: { dropName: /wikipedia$|^wiki|^(wookieepedia|know your meme|fishbase|biografisch portaal|lurkmore|metapedia|baike\.com)$/i, drop: /wikipedia|\bwiki\b|database|meme|fandom|web portal|imageboard/i },
 };
 
 // Names must be writable in the data format and typeable by a player.

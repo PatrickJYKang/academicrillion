@@ -114,12 +114,22 @@ const SIZES = {
   'country-arableague': 22,
   'capital-in-AS': 51,
   'capital-in-AM': 35,
+  siprefix: 24,
+  vitamin: 13,
+  penguin: 18,
+  tsar: 24,
+  canada: 13,
+  dickensnovel: 20,
+  'country-soviet': 15,
+  'country-mediterranean': 22,
+  'country-spanish': 20,
+  'country-in-OC': 14,
 };
 for (const [id, n] of Object.entries(SIZES)) ok(get(id).answers.length === n, `${id}: ${get(id).answers.length} answers, expected ${n}`);
 
 // ---- every prompt is well formed
 ok(new Set(all.map((p) => p.id)).size === all.length, 'prompt ids must be unique');
-ok(all.length >= 290 && all.length <= 320, `${all.length} prompts; the aim is about 300`);
+ok(all.length >= 360 && all.length <= 400, `${all.length} prompts; the aim is about 380`);
 // Every subject has enough prompts to come up, and no prompt is filed nowhere.
 const perSubjectAll = {};
 for (const p of all) perSubjectAll[p.subject] = (perSubjectAll[p.subject] || 0) + 1;
@@ -302,6 +312,66 @@ is('dickens', 'second ghost', 'exact:Ghost of Christmas Present');
 is('disorder', 'alzheimers', 'exact:Dementia');
 is('sculpture', 'venus', 'exact:Venus de Milo');
 is('civilization', 'crete', 'exact:Minoan civilization');
+
+// the fourth round of categories
+is('physicist', 'einstein', 'exact:Albert Einstein');
+is('physicist', 'feynman', 'exact:Richard Feynman');
+is('chemist', 'curie', 'exact:Marie Curie');
+is('astronomer', 'galileo', 'exact:Galileo Galilei');
+is('mathematician', 'euler', 'exact:Leonhard Euler');
+is('poet', 'keats', 'exact:John Keats');
+is('playwright', 'ibsen', 'exact:Henrik Ibsen');
+is('painter20', 'picasso', 'exact:Pablo Picasso');
+is('painter19', 'van gogh', 'exact:Vincent van Gogh');
+is('architect', 'wren', 'exact:Christopher Wren');
+is('economist', 'keynes', 'exact:John Maynard Keynes');
+is('saint', 'st patrick', 'exact:Saint Patrick');
+is('saint', 'francis', 'exact:Francis of Assisi');
+is('mountain', 'everest', 'exact:Mount Everest');
+is('mountain', 'k2', 'exact:K2');
+is('river', 'thames', 'exact:River Thames');
+is('river', 'Mississippi', 'exact:Mississippi River');
+is('lake', 'superior', 'exact:Lake Superior');
+is('lake', 'loch ness', 'exact:Loch Ness');
+is('island', 'skye', 'exact:Skye');
+is('island', 'manhattan', 'exact:Manhattan');
+is('millioncity', 'tokyo', 'exact:Tokyo');
+is('language', 'welsh', 'exact:Welsh');
+is('language', 'the french language', 'exact:French');
+is('ship', 'titanic', 'exact:Titanic');
+is('ship', 'HMS Victory', 'exact:HMS Victory');
+is('ship', 'victory', 'exact:HMS Victory');
+is('ancientbattle', 'thermopylae', 'exact:Battle of Thermopylae');
+is('medbattle', 'hastings', 'exact:Battle of Hastings');
+is('eponymdisease', 'alzheimers', "exact:Alzheimer's disease");
+is('eponymunit', 'celsius', 'exact:Degree Celsius');
+is('vitamin', 'vitamin c', 'exact:Vitamin C');
+is('vitamin', 'c', 'exact:Vitamin C');
+is('vitamin', 'b12', 'exact:Vitamin B12');
+is('siprefix', 'kilo', 'exact:Kilo');
+is('penguin', 'emperor', 'exact:Emperor penguin');
+is('tsar', 'peter the great', 'exact:Peter the Great');
+is('tsar', 'Tsar Nicholas II', 'exact:Nicholas II');
+is('canada', 'quebec', 'exact:Quebec');
+is('dickensnovel', 'oliver twist', 'exact:Oliver Twist');
+is('novel20', '1984', 'exact:Nineteen Eighty-Four');
+is('poem', 'daffodils', 'exact:I Wandered Lonely as a Cloud');
+is('skyscraper', 'empire state', 'exact:Empire State Building');
+is('mosque', 'blue mosque', 'exact:Sultan Ahmed Mosque');
+is('abbey', 'westminster', 'exact:Westminster Abbey');
+is('party', 'tories', 'exact:Conservative Party');
+is('intel', 'mi6', 'exact:Secret Intelligence Service');
+is('usuni', 'harvard', 'exact:Harvard University');
+is('usuni', 'mit', 'exact:Massachusetts Institute of Technology');
+is('degree', 'phd', 'exact:Doctor of Philosophy');
+is('fileformat', 'jpg', 'exact:JPEG');
+is('fileformat', 'pdf', 'exact:PDF');
+is('strings', 'violin', 'exact:Violin');
+is('brass', 'trumpet', 'exact:Trumpet');
+is('woodwind', 'sax', 'exact:Saxophone');
+is('country-soviet', 'ukraine', 'exact:Ukraine');
+is('country-soviet', 'poland', 'known');
+is('country-in-OC', 'fiji', 'exact:Fiji');
 
 // Only a handful of answers on any list sit on the 10-point shelf.
 for (const p of all) {

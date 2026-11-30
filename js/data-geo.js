@@ -223,6 +223,9 @@ Nauru;OC;Yaren;I
     ['oecd', 'econ', 'Name a member of the OECD', 'Australia|Austria|Belgium|Canada|Chile|Colombia|Costa Rica|Czechia|Denmark|Estonia|Finland|France|Germany|Greece|Hungary|Iceland|Ireland|Israel|Italy|Japan|South Korea|Latvia|Lithuania|Luxembourg|Mexico|Netherlands|New Zealand|Norway|Poland|Portugal|Slovakia|Slovenia|Spain|Sweden|Switzerland|Turkey|United Kingdom|United States'],
     ['euro', 'econ', 'Name a country in the eurozone', 'Germany|France|Italy|Spain|Netherlands|Ireland|Belgium|Greece|Portugal|Austria|Finland|Luxembourg|Croatia|Malta|Cyprus|Estonia|Slovakia|Slovenia|Latvia|Lithuania|Bulgaria'],
     ['arableague', 'law', 'Name a member of the Arab League', 'Egypt|Saudi Arabia|Iraq|United Arab Emirates|Morocco|Syria|Jordan|Lebanon|Qatar|Kuwait|Libya|Tunisia|Algeria|Yemen|Oman|Bahrain|Sudan|Palestine|Somalia|Mauritania|Djibouti|Comoros'],
+    ['soviet', 'hist', 'Name a country that was once part of the Soviet Union', 'Russia|Ukraine|Kazakhstan|Georgia|Belarus|Lithuania|Latvia|Estonia|Uzbekistan|Armenia|Azerbaijan|Moldova|Kyrgyzstan|Tajikistan|Turkmenistan'],
+    ['mediterranean', 'geo', 'Name a country with a coast on the Mediterranean Sea', 'Italy|Spain|France|Greece|Turkey|Egypt|Morocco|Croatia|Israel|Cyprus|Malta|Tunisia|Algeria|Libya|Lebanon|Syria|Albania|Montenegro|Monaco|Slovenia|Palestine|Bosnia and Herzegovina'],
+    ['spanish', 'lang', 'Name a country where Spanish is an official language', 'Spain|Mexico|Argentina|Colombia|Chile|Peru|Cuba|Venezuela|Ecuador|Guatemala|Costa Rica|Dominican Republic|Bolivia|Uruguay|Paraguay|Panama|Honduras|El Salvador|Nicaragua|Equatorial Guinea'],
   ];
 
   D.states = `

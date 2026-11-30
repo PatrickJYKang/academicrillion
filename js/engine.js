@@ -441,6 +441,31 @@
     ukuni: { prefix: ['university of'], suffix: ['university'] },
     prize: { suffix: ['prize', 'medal', 'award'] },
     library: { prefix: ['library of'], suffix: ['library'] },
+    penguin: { suffix: ['penguin'] },
+    tsar: { prefix: ['tsar', 'emperor', 'empress'] },
+    meteorite: { suffix: ['meteorite'] },
+    tunnel: { suffix: ['base tunnel', 'tunnel'] },
+    eponymdisease: { suffix: ['disease', 'syndrome'] },
+    vein: { suffix: ['veins', 'vein'] },
+    mountain: { prefix: ['mount', 'mont', 'monte'], suffix: ['mountain', 'peak'] },
+    island: { prefix: ['isle of'], suffix: ['island', 'isle'] },
+    river: { prefix: ['river'], suffix: ['river'] },
+    lake: { prefix: ['lake', 'loch', 'lough'], suffix: ['lake'] },
+    language: { suffix: ['language'] },
+    slavic: { suffix: ['language'] },
+    conlang: { suffix: ['language'] },
+    saint: { prefix: ['saint'] },
+    skyscraper: { suffix: ['building', 'tower'] },
+    mosque: { prefix: ['great mosque of', 'grand mosque of', 'mosque of'], suffix: ['grand mosque', 'mosque'] },
+    abbey: { prefix: ['abbey of'], suffix: ['abbey', 'monastery', 'priory'] },
+    party: { suffix: ['party'] },
+    usuni: { prefix: ['university of'], suffix: ['university', 'college'] },
+    university: { prefix: ['university of'], suffix: ['university'] },
+    degree: { suffix: ['degree'] },
+    encyclopedia: { suffix: ['encyclopedia', 'encyclopaedia'] },
+    ancientbattle: { prefix: ['battle of the', 'battle of', 'siege of'] },
+    medbattle: { prefix: ['battle of the', 'battle of', 'battle on the', 'siege of', 'fall of'] },
+    ship: { prefix: ['hms', 'uss', 'rms', 'ss', 'mv', 'hmt', 'css', 'rrs', 'hmhs', 'hmy', 'ara'] },
   };
 
   function affixesFor(id) {
@@ -758,7 +783,7 @@
   }
 
   countryPrompt('all', 'Name a country', () => true);
-  for (const [code, label] of [['AF', 'Africa'], ['AS', 'Asia'], ['EU', 'Europe']]) {
+  for (const [code, label] of [['AF', 'Africa'], ['AS', 'Asia'], ['EU', 'Europe'], ['OC', 'Oceania']]) {
     countryPrompt('in-' + code, `Name a country in ${label}`, (c) => c.continents.includes(code));
   }
   countryPrompt('in-AM', 'Name a country in the Americas', (c) => c.continents.includes('NA') || c.continents.includes('SA'));
