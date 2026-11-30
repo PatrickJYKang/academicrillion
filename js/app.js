@@ -175,7 +175,7 @@
       // If the catalogue has changed since, keep what was scored at the time.
       answer = O.find(prompt, r.name, false) || { name: r.name, tier: r.tier, score: r.score, share: null, aliases: [], tail: 'deep' };
     }
-    return { prompt, raw: r.raw || '', answer, tier: r.tier, score: r.score, left: !!r.left };
+    return { prompt, raw: r.raw || '', answer, tier: r.tier, score: r.score, left: !!r.left, passed: !!r.pass };
   }
 
   // The saved daily as a climb in memory: the rounds played, the prompts to come.
@@ -271,7 +271,7 @@
         <ol class="how">
           <li>The daily climb is the same seven prompts for everyone, once a day, with a new one at midnight UTC. Unlimited climbs never run out.</li>
           <li>Each prompt has a long catalogue of valid answers. Type any one of them.</li>
-          <li>A guess that isn't in the catalogue costs nothing. Keep trying until the clock runs out.</li>
+          <li>A guess that isn't in the catalogue costs nothing. Keep trying until the clock runs out, or pass to move on with no points.</li>
           <li>The fewer readers who would give your answer, the higher it takes you. Ten points is one floor, and a perfect climb reaches the lantern room on floor ${TOP_FLOOR}.</li>
           <li>Some shelves run deep: hundreds of volcanoes, theorems and composers. Past the best known, everything counts as a ${esc(O.TIERS.obscure.name)}.</li>
           <li>Daily climbs are recorded without your name (answers, guesses and timing) to improve the catalogues. Visits and unlimited climbs are counted, also without your name.</li>
@@ -361,11 +361,15 @@
                 autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" />
               <button class="primary" id="submit" type="submit" disabled>Enter</button>
             </form>
-            <p class="msg" id="msg" role="status" aria-live="polite"></p>
+            <div class="below">
+              <p class="msg" id="msg" role="status" aria-live="polite"></p>
+              <button id="pass" type="button" disabled title="Give up on this prompt and go to the next">Pass</button>
+            </div>
           </div>
         </div>
       </div>`;
     document.getElementById('answerForm').addEventListener('submit', onSubmit);
+    document.getElementById('pass').addEventListener('click', pass);
     document.getElementById('answer').addEventListener('input', () => {
       // Editing a suggested correction means it was not what they meant.
       if (S && S.phase === 'answering') setMessage('');
@@ -386,6 +390,7 @@
     input.disabled = false;
     input.placeholder = 'Type an answer';
     document.getElementById('submit').disabled = false;
+    document.getElementById('pass').disabled = false;
     input.focus({ preventScroll: true });
   }
 
@@ -433,8 +438,15 @@
     land(res.type === 'none' ? null : res.answer, raw, { timeout: true, near: res.type === 'near' || (!!raw && raw === S.round.offered) });
   }
 
+  // Giving up on a prompt: no answer and no points, without waiting for the
+  // clock. Whatever is in the box, or was offered as a correction, is let go.
+  function pass() {
+    if (!S || S.phase !== 'answering' || S.pausedAt) return;
+    land(null, '', { pass: true });
+  }
+
   function land(answer, raw, how = {}) {
-    const result = { prompt: prompt(), raw, answer, tier: answer ? answer.tier : null, score: answer ? answer.score : 0 };
+    const result = { prompt: prompt(), raw, answer, tier: answer ? answer.tier : null, score: answer ? answer.score : 0, passed: !!how.pass };
     S.results.push(result);
     if (S.mode === 'daily') {
       // Saved at once, with what it took to get here, so the climb can be resumed and recorded.
@@ -448,6 +460,7 @@
         ms: Math.round(ANSWER_MS - Math.max(0, S.answerEndsAt - Date.now())),
         near: !!how.near,
         timeout: !!how.timeout,
+        pass: !!how.pass,
         misses: S.round.misses,
         misfits: S.round.misfits,
       });
@@ -473,14 +486,15 @@
       : answer.tail
         ? `${esc(tier.blurb)} It is one of ${O.catalogue(prompt()).total.toLocaleString()} answers in this catalogue, from past the part anyone ranks by hand.`
         : `${esc(tier.blurb)} About ${sharePct(answer.share)} of readers would say this.`;
-    const missNote =
-      raw
+    const missNote = how.pass
+      ? `You passed on this one. You stay on floor ${floorOf(total)}.`
+      : raw
         ? `Time's up. "${esc(raw)}" isn't in the catalogue, so you stay on floor ${floorOf(total)}.`
         : `Time's up with nothing in the box. You stay on floor ${floorOf(total)}.`;
     document.getElementById('stage').innerHTML = `
       <div class="card tier-${answer ? answer.tier : 'miss'}">
         <div class="card-head">
-          <span class="tier-name">${answer ? esc(tier.name) : 'No answer'}</span>
+          <span class="tier-name">${answer ? esc(tier.name) : how.pass ? 'Passed' : 'No answer'}</span>
           <span class="points" id="points">+0</span>
         </div>
         ${answer ? `<div class="card-answer">${esc(answer.name)}</div>` : ''}
@@ -686,7 +700,7 @@
     }
     const r = S.results[Number(step.dataset.round)];
     const bar = step.querySelector('i');
-    tip.textContent = r.answer ? r.answer.name : r.raw || 'No answer';
+    tip.textContent = r.answer ? r.answer.name : r.raw || (r.passed ? 'Passed' : 'No answer');
     tip.className = `tip tier-${r.tier || 'miss'}`;
     tip.hidden = false;
     // Centred over the step, but kept inside the chart.
@@ -714,7 +728,7 @@
     const a = result.answer;
     const said = a
       ? `<span class="rr-answer">${esc(a.name)}</span><span class="muted">${esc(O.TIERS[a.tier].name)} · ${a.tail ? 'from the deep catalogue' : `about ${sharePct(a.share)} of readers would say this`}</span>`
-      : `<span class="rr-answer miss">${result.raw ? `"${esc(result.raw)}"` : 'No answer'}</span><span class="muted">${result.raw ? 'not in the catalogue' : result.left ? 'left before answering' : 'the clock ran out'}</span>`;
+      : `<span class="rr-answer miss">${result.raw ? `"${esc(result.raw)}"` : 'No answer'}</span><span class="muted">${result.raw ? 'not in the catalogue' : result.passed ? 'passed' : result.left ? 'left before answering' : 'the clock ran out'}</span>`;
     return `<details class="rr tier-${result.tier || 'miss'}" data-round="${i}">
       <summary>
         <span class="rr-n">${i + 1}</span>

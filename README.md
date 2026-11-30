@@ -11,7 +11,7 @@ A trivia game set in a library tower. Each prompt has hundreds of right answers,
 - There are two ways up. The **daily climb** is the same seven prompts for everyone and can be played once a day. **Unlimited climbs** are numbered and never run out.
 - A climb is seven prompts, such as "Name a tectonic plate" or "Name a paradox".
 - You see each prompt for 3 seconds, then have 25 seconds to type one answer.
-- A guess that isn't in the catalogue costs nothing. Keep trying until the clock runs out.
+- A guess that isn't in the catalogue costs nothing. Keep trying until the clock runs out, or press **Pass** to move on with no points.
 - A near-miss spelling is offered back ("Did you mean…?") and counts if you confirm it or the clock runs out first.
 - The fewer people who would give your answer, the more it scores:
 
@@ -73,6 +73,8 @@ And the prompts people find hardest:
 ```bash
 npx wrangler d1 execute academicrillion --remote --command "SELECT prompt, COUNT(*) AS plays, ROUND(AVG(score)) AS average, SUM(answer IS NULL) AS unanswered FROM rounds GROUP BY prompt ORDER BY average LIMIT 30"
 ```
+
+A prompt can go unanswered in three ways, and the `rounds` view tells them apart: the clock ran out (`timeout` is 1), the page was closed on it (`left_early` is 1), or the player passed (both are 0).
 
 `worker/schema.sql` describes the `climbs` and `visits` tables and the `rounds`, `guesses` and `traffic` views. To change the Worker, edit `worker/src/index.js` and run `npx wrangler deploy` from `worker/`. After changing the schema, run `npx wrangler d1 execute academicrillion --remote --file schema.sql` there too.
 

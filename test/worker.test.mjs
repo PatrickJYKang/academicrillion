@@ -57,6 +57,11 @@ assert.strictEqual(r0.misses[0].length, 80);
 assert(!('ip' in r0) && !('extra' in c));
 assert.strictEqual(clean(record({ rounds: new Array(8).fill(round()) })), null, 'more than seven prompts is not a climb');
 
+// A passed prompt is stored as one with no answer that neither timed out nor
+// was left: that is how the `rounds` view tells a pass from the other two.
+const passed = JSON.parse(clean(record({ rounds: [round({ name: null, raw: '', tier: null, score: 0, pass: true })] })).rounds)[0];
+assert.deepStrictEqual([passed.name, passed.score, passed.timeout, passed.left], [null, 0, false, false]);
+
 // Other methods store nothing; a browser's preflight gets a plain yes.
 res = await worker.fetch(new Request('https://records.example/'), env().env);
 assert.strictEqual(res.status, 200);

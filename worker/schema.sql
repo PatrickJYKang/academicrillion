@@ -14,7 +14,9 @@ CREATE TABLE IF NOT EXISTS climbs (
 );
 CREATE INDEX IF NOT EXISTS climbs_day ON climbs (day);
 
--- One row per prompt played.
+-- One row per prompt played. A prompt with no answer either ran out of time
+-- (timeout), was on screen when the page was closed (left_early) or, when
+-- both are 0, was passed.
 CREATE VIEW IF NOT EXISTS rounds AS
 SELECT c.key, c.player, c.day, c.done,
   r.key + 1 AS n,

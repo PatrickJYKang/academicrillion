@@ -642,9 +642,24 @@ button.chip:focus-visible {
   background: var(--paper-2);
 }
 
+/* Under the answer box: what the game says back, and the way out of a prompt. */
+.below {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 10px;
+}
+
 .msg {
+  flex: 1;
   min-height: 1.4em;
-  margin: 10px 0 0;
+  margin: 0;
+}
+
+#pass {
+  flex: none;
+  padding: 8px 12px 10px;
+  font-size: 10px;
 }
 
 .msg.bad {
